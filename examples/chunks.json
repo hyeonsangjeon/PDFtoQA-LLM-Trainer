@@ -1,0 +1,38 @@
+[
+  {
+    "chunk_id": "chunk-0001",
+    "source_file": "sample_airgap_handbook.pdf",
+    "page_start": 1,
+    "page_end": 1,
+    "heading": "Section 1: Air-Gapped Network Isolation & Loopback Policy",
+    "text": "AirGapOps Enterprise LLM Governance & Operations\nHandbook (Synthetic Sample v1.0)\nAuthor: PDFtoQA-LLM-Trainer Contributors | License: MIT | Synthetic Technical Fixture\nSection 1: Air-Gapped Network Isolation & Loopback Policy\nStrict localhost binding, port allocation, SSRF blocking, and zero telemetry.\nEnterprise air-gapped LLM pipelines must execute entirely inside isolated compute boundaries with\noutbound internet disabled across document ingestion, QA generation, and fine-tuning stages. Model\nweights, tokenizers, and Python dependencies are staged from verified internal mirrors before pipeline\nstartup.\nAll local inference endpoints must bind exclusively to the IPv4 loopback address 127.0.0.1 rather than\nwildcard interfaces such as 0.0.0.0. Standardized loopback ports prevent runtime collisions across\nworkstations and build servers: Ollama listens on port 11434, Apple Silicon MLX servers listen on port\n8080, and vLLM OpenAI-compatible servers listen on port 8000.\nTo neutralize server-side request forgery against cloud instance metadata endpoints, the link-local\ncloud metadata CIDR 169.254.0.0/16 is blocked at both the application HTTP client layer and the host\nfirewall layer. Zero external telemetry is permitted: usage beacons, remote crash uploads, and external\nprompt logging remain permanently disabled.\nKey Operational Specifications\n- Loopback binding: local inference endpoints bind to 127.0.0.1 only.\n- Standard runtime ports: Ollama port 11434, Apple Silicon MLX port 8080, and vLLM port 8000.\n- Network egress: outbound internet disabled during extraction, curation, and training.\n- Metadata protection: cloud metadata CIDR 169.254.0.0/16 blocked at client and firewall layers.\n- Observability discipline: zero external telemetry; audit trails stay strictly local.",
+    "sha256": "46a9a06d7484cc2e198d6d03deb066e9b15ddebe409537f01d96942c879f1387"
+  },
+  {
+    "chunk_id": "chunk-0002",
+    "source_file": "sample_airgap_handbook.pdf",
+    "page_start": 2,
+    "page_end": 2,
+    "heading": "Section 2: Document Ingestion & Chunking Standards",
+    "text": "Section 2: Document Ingestion & Chunking Standards\nDeterministic section-aware chunking, PII scrubbing, and SHA-256 provenance.\nPDF extraction uses deterministic section-aware chunking so technical manuals, runbooks, and\narchitecture specifications split cleanly along heading and paragraph boundaries. Deterministic splitting\nguarantees reproducible chunk identifiers across repeated executions on identical source documents.\nEach text chunk must obey strict length boundaries: maximum 1800 characters per chunk, 200\ncharacter overlap between consecutive chunks inside the same section to preserve cross-paragraph\ncontext, and minimum 120 characters per chunk so fragmented headers, page footers, or isolated\nlabels are filtered or merged.\nSensitive customer PII, including personal names, email addresses, telephone numbers, internal\nfilesystem paths, and account identifiers, must be scrubbed before ingestion. Every surviving chunk\nrecords a deterministic SHA-256 content hash alongside its source filename, section header, and page\nnumber for end-to-end audit traceability.\nKey Operational Specifications\n- Chunking strategy: deterministic section-aware chunking with UTF-8 normalization.\n- Maximum chunk length: 1800 characters per chunk.\n- Context preservation: 200 character overlap across adjacent chunks.\n- Minimum chunk length: 120 characters per chunk to discard noisy fragments.\n- Privacy and provenance: sensitive customer PII scrubbed before ingestion, and SHA-256 content\nhashes recorded per chunk for traceability.",
+    "sha256": "2da66d0921ada69ddf435ff45089247b147d541cc4e017ff9537ba6a7a576edb"
+  },
+  {
+    "chunk_id": "chunk-0003",
+    "source_file": "sample_airgap_handbook.pdf",
+    "page_start": 3,
+    "page_end": 3,
+    "heading": "Section 3: QA Curation, Deduplication & Grounding Thresholds",
+    "text": "Section 3: QA Curation, Deduplication & Grounding Thresholds\nTwo-stage deduplication, lexical grounding, numeric fidelity, and anti-overfitting.\nRaw synthetic QA pairs generated from technical documents frequently include repetitive paraphrases,\nunverified extrapolations, or canned refusal replies. Every candidate pair must clear automated\ndeduplication and source-grounding verification gates before entering a training split.\nDeduplication combines exact normalized deduplication over whitespace- and case-folded text with\nnear-duplicate filtering at a similarity threshold of 0.78. Source grounding enforces a minimum lexical\ngrounding score of 0.45 against the originating chunk so answers retain verifiable domain terminology.\nNumeric verification requires 100% numeric token fidelity between each answer and its source chunk;\nany invented port number, percentage, or parameter threshold triggers immediate rejection. Refusal\nphrases are rejected automatically, and extraction enforces a maximum of 5 QA pairs per chunk to\nprevent overfitting to lengthy sections.\nKey Operational Specifications\n- Deduplication: exact normalized deduplication plus near-duplicate similarity threshold 0.78.\n- Lexical grounding: minimum lexical grounding score 0.45 against the source chunk.\n- Numeric accuracy: 100% numeric token fidelity required between answer and source chunk.\n- Refusal filtering: refusal phrases rejected automatically during verification.\n- Per-chunk cap: maximum 5 QA pairs per chunk to prevent overfitting.",
+    "sha256": "51532d41b923f4f1d722f587edd69903f7113383eed4e681ce6477584e756a0a"
+  },
+  {
+    "chunk_id": "chunk-0004",
+    "source_file": "sample_airgap_handbook.pdf",
+    "page_start": 4,
+    "page_end": 4,
+    "heading": "Section 4: LoRA Fine-Tuning & Quantized Serving Handoff",
+    "text": "Section 4: LoRA Fine-Tuning & Quantized Serving Handoff\nStarter QLoRA hyperparameters, leak-free splits, JSONL schemas, and serving handoff.\nCurated QA pairs that pass verification are packaged into reproducible instruction datasets tailored for\nparameter-efficient fine-tuning on single-GPU workstations or Apple Silicon machines. The\nrecommended starter QLoRA config uses LoRA rank r=16, lora_alpha=32, lora_dropout=0.05, learning\nrate 2e-4, and max sequence length 4096.\nDataset partitioning applies an 80% train and 20% held-out eval split grouped by source chunk so\nrelated questions derived from the same passage never leak between training and evaluation folds.\nGrouping by source chunk ensures held-out metrics measure genuine domain generalization rather\nthan memorization.\nVerified JSONL datasets are exported in both Alpaca and ChatML messages schemas for direct\nconsumption by Unsloth or MLX training workflows. Trained adapters and merged checkpoints hand off\ncleanly to downstream INT4 quantization and vLLM serving pipelines in tune-shrink-serve.\nKey Operational Specifications\n- Recommended starter QLoRA config: LoRA rank r=16, lora_alpha=32, lora_dropout=0.05, learning\nrate 2e-4, max sequence length 4096.\n- Leak-free split: 80% train / 20% held-out eval grouped by source chunk.\n- Export schemas: verified JSONL exported in Alpaca and ChatML messages schemas.\n- Training runtimes: compatible with Unsloth and Apple Silicon MLX workflows.\n- Serving handoff: downstream INT4 quantization and vLLM serving in tune-shrink-serve.",
+    "sha256": "76c150ed83d744fcb089707d7a8216290732a24f253251ead0bc57190e366aba"
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "evaluation_mode": "deterministic_offline_curation_eval",
+  "live_gpu_lora_training": "not_executed_in_offline_ci",
+  "live_gpu_lora_note": "Offline CI measures deterministic PDF extraction, deduplication, and source-grounding curation quality without API keys or GPU. Run fine_tuning/03_train_unsloth_model.ipynb or --mode live on CUDA/MLX hardware to measure live LoRA accuracy.",
+  "input_pdf": "sample_airgap_handbook.pdf",
+  "chunks_extracted": 4,
+  "parameters": {
+    "dedup_threshold": 0.78,
+    "min_grounding": 0.45,
+    "num_questions_per_chunk": 4
+  },
+  "counts": {
+    "total_input": 36,
+    "verified_count": 16,
+    "rejected_count": 20,
+    "exact_duplicates_removed": 4,
+    "near_duplicates_removed": 4,
+    "numeric_hallucinations_removed": 4,
+    "refusals_removed": 4,
+    "ungrounded_removed": 4,
+    "trivial_removed": 0
+  },
+  "mean_grounding_score": {
+    "raw": 0.793,
+    "verified": 1.0
+  },
+  "metrics_before_raw": {
+    "grounding_pass_rate_pct": 66.7,
+    "numeric_fidelity_pct": 88.9,
+    "unique_non_duplicate_rate_pct": 72.2,
+    "clean_non_refusal_rate_pct": 88.9
+  },
+  "metrics_after_curated": {
+    "grounding_pass_rate_pct": 100.0,
+    "numeric_fidelity_pct": 100.0,
+    "unique_non_duplicate_rate_pct": 100.0,
+    "clean_non_refusal_rate_pct": 100.0
+  },
+  "mock_injection_audit": {
+    "raw_distribution": {
+      "clean": 16,
+      "exact_duplicate": 4,
+      "near_duplicate": 4,
+      "numeric_hallucination": 4,
+      "refusal": 4,
+      "ungrounded_hallucination": 4
+    },
+    "verified_distribution": {
+      "clean": 16
+    }
+  }
+}

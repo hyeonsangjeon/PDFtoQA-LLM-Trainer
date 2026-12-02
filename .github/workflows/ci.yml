@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, Test, Offline Eval & Hygiene Gate (Python 3.12)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12 and dependencies
+        run: uv sync --python 3.12 --extra dev --extra eval
+
+      - name: Lint with Ruff
+        run: uv run --python 3.12 ruff check src tests scripts pdf_qa_extraction
+
+      - name: Run pytest suite
+        run: uv run --python 3.12 pytest -q
+
+      - name: Run repository security & PII hygiene gate
+        run: uv run --python 3.12 python scripts/audit_repo_hygiene.py
+
+      - name: Verify deterministic offline eval reproducibility
+        run: |
+          uv run --python 3.12 pdftoqa eval \
+            --pdf examples/sample_airgap_handbook.pdf \
+            --output-dir /tmp/pdftoqa-ci-eval \
+            --chart-out /tmp/pdftoqa-ci-eval/eval_before_after.png \
+            --mode offline
+          diff -u eval/results/offline_eval_summary.json /tmp/pdftoqa-ci-eval/offline_eval_summary.json
+          test -s /tmp/pdftoqa-ci-eval/eval_before_after.png

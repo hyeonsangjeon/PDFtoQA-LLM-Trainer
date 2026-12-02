@@ -1,0 +1,29 @@
+[
+  {
+    "chunk_id": "ko-airgap-001",
+    "doc_id": "airgapops_ko_sample_v1",
+    "section": "1. 폐쇄망 로컬 LLM 운영 및 루프백 격리 정책",
+    "page": 1,
+    "language": "ko",
+    "text": "폐쇄망(air-gapped) 환경의 로컬 LLM 추론 엔드포인트는 반드시 IPv4 루프백 주소 127.0.0.1에만 바인딩해야 하며 외부 인터넷 접속은 전면 차단한다. 표준 로컬 포트는 Ollama 11434, Apple Silicon MLX 8080, vLLM 8000으로 고정한다. 클라우드 메타데이터 대역인 169.254.0.0/16은 애플리케이션 클라이언트와 호스트 방화벽 양쪽에서 차단하며 외부 텔레메트리와 원격 프롬프트 로깅은 기본 비활성화 상태로 유지한다.",
+    "sha256": "ae13b3c085e1e1302c0540d1c7b6b867e67d9d945fbb5d5f28b07c81df2ad365"
+  },
+  {
+    "chunk_id": "ko-airgap-002",
+    "doc_id": "airgapops_ko_sample_v1",
+    "section": "2. QA 데이터 중복 제거 및 원문 근거 검증 기준",
+    "page": 2,
+    "language": "ko",
+    "text": "문서 청킹은 최대 1800자, 겹침 200자, 최소 120자 기준으로 수행하며 수집 전 고객 PII를 제거하고 청크별 SHA-256 해시를 기록한다. 생성된 QA 쌍은 정규화 완전 일치 중복 제거와 유사도 임계값 0.78 기반 근사 중복 필터링을 통과해야 한다. 또한 원문 청크 대비 어휘 근거 점수 0.45 이상과 숫자 토큰 100% 일치율을 충족해야 하며 거부 응답 문구는 자동 제외하고 과적합 방지를 위해 청크당 최대 5개 QA 쌍으로 제한한다.",
+    "sha256": "609fa4602f7b2b940b7f906126178a7eb30f91ea70939c5245c237090a5ebb16"
+  },
+  {
+    "chunk_id": "ko-airgap-003",
+    "doc_id": "airgapops_ko_sample_v1",
+    "section": "3. LoRA 파인튜닝 설정 및 양자화 서빙 연계",
+    "page": 3,
+    "language": "ko",
+    "text": "검증을 통과한 QA 데이터셋의 권장 입문 QLoRA 설정은 LoRA rank r=16, lora_alpha=32, lora_dropout=0.05, 학습률 2e-4, 최대 시퀀스 길이 4096이다. 데이터 누수를 막기 위해 원문 청크 단위로 그룹화하여 학습 80%와 검증 20%로 분할한다. 최종 검증된 JSONL 파일은 Alpaca와 ChatML messages 스키마로 내보내 Unsloth 또는 MLX 파인튜닝에 활용하고, 완료된 모델은 tune-shrink-serve의 INT4 양자화 및 vLLM 서빙 파이프라인으로 연계한다.",
+    "sha256": "3fdb7108111213ddb2204ca98cc2313886263076a20a4733d8a7cde753fb1207"
+  }
+]
